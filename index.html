@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entretien Inversé — Mohamed Sanogo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==================== GLOBAL STYLES ==================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #0F0F10 0%, #1a1a1d 100%);
+      color: #F0F0F0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ==================== CONTAINER ==================== */
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* ==================== INTRO SCREEN ==================== */
+    .intro-screen {
+      text-align: center;
+      animation: fadeIn 1s ease-in;
+    }
+
+    .intro-screen h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, #00E8FF 0%, #FF3E9E 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    .intro-screen p {
+      font-size: 1.2rem;
+      color: #B0B0B0;
+      margin-bottom: 2.5rem;
+      font-weight: 300;
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #00E8FF 0%, #FF3E9E 100%);
+      color: #0F0F10;
+      border: none;
+      padding: 16px 40px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 20px rgba(0, 232, 255, 0.3);
+    }
+
+    .btn-start:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 30px rgba(0, 232, 255, 0.6);
+    }
+
+    /* ==================== INTERVIEW SCREEN ==================== */
+    .interview-screen {
+      display: none;
+      width: 100%;
+      animation: fadeIn 0.8s ease-in;
+    }
+
+    .interview-screen.active {
+      display: block;
+    }
+
+    /* ==================== PROGRESS BAR ==================== */
+    .progress-container {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      margin-bottom: 40px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #00E8FF 0%, #FF3E9E 100%);
+      width: 0%;
+      transition: width 0.5s ease;
+      box-shadow: 0 0 10px rgba(0, 232, 255, 0.5);
+    }
+
+    /* ==================== CHAT INTERFACE ==================== */
+    .chat-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    .question-bubble {
+      background: linear-gradient(135deg, rgba(0, 232, 255, 0.1) 0%, rgba(255, 62, 158, 0.1) 100%);
+      border-left: 3px solid #00E8FF;
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 25px;
+      animation: slideUp 0.5s ease-out;
+    }
+
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #F0F0F0;
+    }
+
+    /* ==================== ANSWERS ==================== */
+    .answers-container {
+      display: grid;
+      gap: 15px;
+      animation: slideUp 0.6s ease-out 0.2s both;
+    }
+
+    .answer-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #F0F0F0;
+      padding: 18px 25px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 400;
+      transition: all 0.3s ease;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .answer-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 232, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .answer-btn:hover {
+      background: rgba(0, 232, 255, 0.1);
+      border-color: #00E8FF;
+      transform: translateX(5px);
+      box-shadow: 0 0 15px rgba(0, 232, 255, 0.3);
+    }
+
+    .answer-btn:hover::before {
+      left: 100%;
+    }
+
+    .answer-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ==================== REACTION BUBBLE ==================== */
+    .reaction-bubble {
+      background: linear-gradient(135deg, rgba(255, 62, 158, 0.15) 0%, rgba(0, 232, 255, 0.15) 100%);
+      border-left: 3px solid #FF3E9E;
+      padding: 18px;
+      border-radius: 15px;
+      margin-top: 20px;
+      animation: fadeInScale 0.4s ease-out;
+      font-style: italic;
+      color: #E0E0E0;
+    }
+
+    /* ==================== FINAL SCREEN ==================== */
+    .final-screen {
+      display: none;
+      text-align: center;
+      animation: fadeIn 1s ease-in;
+    }
+
+    .final-screen.active {
+      display: block;
+    }
+
+    .final-screen h2 {
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, #00E8FF 0%, #FF3E9E 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .final-screen p {
+      font-size: 1.1rem;
+      color: #B0B0B0;
+      margin-bottom: 2rem;
+      line-height: 1.8;
+    }
+
+    .compatibility-score {
+      background: rgba(0, 232, 255, 0.1);
+      border: 2px solid #00E8FF;
+      padding: 20px;
+      border-radius: 15px;
+      margin: 30px 0;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #00E8FF;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .btn-cv {
+      background: linear-gradient(135deg, #FF3E9E 0%, #00E8FF 100%);
+      color: #0F0F10;
+      border: none;
+      padding: 18px 50px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      box-shadow: 0 0 25px rgba(255, 62, 158, 0.4);
+    }
+
+    .btn-cv:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 40px rgba(255, 62, 158, 0.7);
+    }
+
+    /* ==================== EASTER EGG ==================== */
+    .easter-egg {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: linear-gradient(135deg, #FF3E9E 0%, #00E8FF 100%);
+      color: #0F0F10;
+      padding: 30px;
+      border-radius: 20px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      z-index: 1000;
+      box-shadow: 0 0 50px rgba(255, 62, 158, 0.8);
+      animation: easterEggPop 0.5s ease-out forwards;
+    }
+
+    /* ==================== ANIMATIONS ==================== */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes glow {
+      from {
+        text-shadow: 0 0 10px rgba(0, 232, 255, 0.5);
+      }
+      to {
+        text-shadow: 0 0 20px rgba(255, 62, 158, 0.8);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.02);
+      }
+    }
+
+    @keyframes easterEggPop {
+      0% {
+        transform: translate(-50%, -50%) scale(0);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.1);
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 768px) {
+      .intro-screen h1 {
+        font-size: 2rem;
+      }
+
+      .intro-screen p {
+        font-size: 1rem;
+      }
+
+      .question-text {
+        font-size: 1.1rem;
+      }
+
+      .chat-box {
+        padding: 20px;
+      }
+
+      .answer-btn {
+        padding: 15px 20px;
+        font-size: 0.95rem;
+      }
+
+      .final-screen h2 {
+        font-size: 1.6rem;
+      }
+
+      .btn-cv {
+        padding: 15px 35px;
+        font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 15px;
+      }
+
+      .intro-screen h1 {
+        font-size: 1.7rem;
+      }
+
+      .question-text {
+        font-size: 1rem;
+      }
+
+      .answer-btn {
+        padding: 12px 15px;
+        font-size: 0.9rem;
+      }
+    }
+
+    /* ==================== ACCESSIBILITY ==================== */
+    .answer-btn:focus,
+    .btn-start:focus,
+    .btn-cv:focus {
+      outline: 2px solid #00E8FF;
+      outline-offset: 3px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ==================== INTRO SCREEN ==================== -->
+    <div class="intro-screen" id="introScreen">
+      <h1>Entretien Inversé</h1>
+      <p>Si vous êtes arrivé ici, c'est que vous êtes curieux.<br>Bienvenue dans mon faux entretien.</p>
+      <button class="btn-start" id="btnStart" aria-label="Commencer l'entretien">Commencer la conversation</button>
+    </div>
+
+    <!-- ==================== INTERVIEW SCREEN ==================== -->
+    <div class="interview-screen" id="interviewScreen">
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div class="question-bubble">
+          <div class="question-text" id="questionText"></div>
+        </div>
+        <div class="answers-container" id="answersContainer"></div>
+      </div>
+    </div>
+
+    <!-- ==================== FINAL SCREEN ==================== -->
+    <div class="final-screen" id="finalScreen">
+      <h2>Fin de l'entretien</h2>
+      <p id="finalMessage"></p>
+      <div class="compatibility-score" id="compatibilityScore"></div>
+      <p>Si vous êtes encore là, je pense que vous méritez de voir mes expériences.</p>
+      <a href="https://jieifee.github.io/msCV/" class="btn-cv" target="_blank" rel="noopener noreferrer">Accéder à mon CV digital</a>
+    </div>
+  </div>
+
+  <script>
+    // ==================== CONFIGURATION ====================
+    // Pour modifier les questions, éditez ce tableau.
+    // Chaque question a : text, answers (array), reactions (array), weights (array pour le scoring)
+
+    const questions = [
+      {
+        text: "C'est quoi, pour vous, le rôle d'un Community Manager ?",
+        answers: [
+          "Poster du contenu régulièrement",
+          "Créer du lien avec la communauté",
+          "Analyser les données",
+          "Innover et surprendre"
+        ],
+        reactions: [
+          "Poster, c'est bien. Créer du lien, c'est mieux.",
+          "Créer du lien, c'est mon langage préféré.",
+          "Les chiffres sont des histoires qu'il faut savoir lire.",
+          "Innover ? Vous êtes déjà sur la bonne voie."
+        ],
+        weights: [1, 3, 2, 3]
+      },
+      {
+        text: "Entre un calendrier éditorial strict et la spontanéité, vous choisissez quoi ?",
+        answers: [
+          "Le calendrier, toujours",
+          "La spontanéité, c'est plus vivant",
+          "Un mix des deux",
+          "Ça dépend du contexte"
+        ],
+        reactions: [
+          "La structure, c'est rassurant. Mais sans improvisation, on s'ennuie.",
+          "Audacieux. J'aime. Mais attention au chaos.",
+          "Équilibre parfait. Vous pensez comme moi.",
+          "Exactement. Tout est dans le contexte."
+        ],
+        weights: [1, 2, 3, 3]
+      },
+      {
+        text: "Une bad buzz éclate. Votre premier réflexe ?",
+        answers: [
+          "Supprimer le post",
+          "Répondre tout de suite",
+          "Prendre le temps d'analyser",
+          "Transformer ça en opportunité"
+        ],
+        reactions: [
+          "Supprimer ? Rarement la bonne idée. Ça empire souvent.",
+          "Réagir vite, oui. Mais pas sans réfléchir.",
+          "Analyser, c'est la base. Bravo.",
+          "Un bad buzz bien géré peut devenir une victoire. Respect."
+        ],
+        weights: [1, 2, 3, 3]
+      },
+      {
+        text: "Comment vous tenez-vous à jour des tendances ?",
+        answers: [
+          "Je scroll beaucoup",
+          "Je suis des experts",
+          "J'expérimente moi-même",
+          "Je lis des études de cas"
+        ],
+        reactions: [
+          "Scroller, c'est un début. Mais il faut filtrer.",
+          "Les experts, oui. Mais gardez votre regard critique.",
+          "Expérimenter, c'est apprendre. On est alignés.",
+          "Les études de cas, c'est de l'or. Bon choix."
+        ],
+        weights: [1, 2, 3, 3]
+      },
+      {
+        text: "Quel KPI vous parle le plus ?",
+        answers: [
+          "Les likes et les partages",
+          "L'engagement réel",
+          "Le trafic vers le site",
+          "La conversion"
+        ],
+        reactions: [
+          "Les likes, c'est sympa. Mais c'est pas toujours sincère.",
+          "L'engagement, c'est là où ça se passe vraiment.",
+          "Le trafic, c'est mesurable. Mais après ?",
+          "La conversion. Le vrai objectif. Vous avez compris."
+        ],
+        weights: [1, 2, 2, 3]
+      },
+      {
+        text: "Le ton de la marque, c'est qui qui décide ?",
+        answers: [
+          "La direction",
+          "Le CM",
+          "La communauté",
+          "Un mix de tout ça"
+        ],
+        reactions: [
+          "La direction donne le cap. Mais sans le terrain, ça sonne faux.",
+          "Le CM porte la voix. Mais il faut l'aligner.",
+          "La communauté influence, c'est sûr. Mais il faut guider aussi.",
+          "Un mix équilibré. C'est la clé."
+        ],
+        weights: [1, 2, 2, 3]
+      },
+      {
+        text: "Vous préférez travailler sur quelle plateforme ?",
+        answers: [
+          "Instagram",
+          "TikTok",
+          "LinkedIn",
+          "Toutes, avec une stratégie adaptée"
+        ],
+        reactions: [
+          "Instagram, classique mais efficace.",
+          "TikTok, le terrain de jeu du moment.",
+          "LinkedIn, pour les pros. Intéressant.",
+          "Toutes avec une stratégie ? On va bien s'entendre."
+        ],
+        weights: [2, 2, 2, 3]
+      },
+      {
+        text: "Un follower critique votre contenu publiquement. Vous faites quoi ?",
+        answers: [
+          "J'ignore",
+          "Je réponds avec humour",
+          "Je réponds sérieusement",
+          "Je prends ça comme un feedback constructif"
+        ],
+        reactions: [
+          "Ignorer peut marcher. Mais pas toujours.",
+          "L'humour désarme. Mais attention au ton.",
+          "Sérieux, ça montre du respect. Bon réflexe.",
+          "Feedback constructif. Maturité professionnelle. Respect."
+        ],
+        weights: [1, 2, 3, 3]
+      },
+      {
+        text: "Vous aimez travailler en autonomie ou en équipe ?",
+        answers: [
+          "En totale autonomie",
+          "En équipe soudée",
+          "Un peu des deux",
+          "Ça dépend du projet"
+        ],
+        reactions: [
+          "L'autonomie, c'est bien. Mais l'isolement, moins.",
+          "L'équipe, c'est la force. Mais faut de la liberté aussi.",
+          "Un peu des deux, c'est équilibré.",
+          "Ça dépend du projet. Adaptabilité. Parfait."
+        ],
+        weights: [1, 2, 3, 3]
+      },
+      {
+        text: "Qu'est-ce qui vous motive le plus dans ce métier ?",
+        answers: [
+          "La créativité",
+          "L'impact réel",
+          "Les chiffres qui montent",
+          "Raconter des histoires"
+        ],
+        reactions: [
+          "La créativité, c'est le carburant.",
+          "L'impact, c'est ce qui reste. Beau choix.",
+          "Les chiffres, c'est motivant. Mais c'est pas tout.",
+          "Les histoires. C'est là qu'on touche les gens. Exactement."
+        ],
+        weights: [2, 3, 2, 3]
+      },
+      {
+        text: "Dernière question : pourquoi vous pensez qu'on devrait bosser ensemble ?",
+        answers: [
+          "Parce que j'ai les compétences",
+          "Parce que je comprends votre vision",
+          "Parce que je suis prêt à innover",
+          "Parce que vous êtes arrivé jusqu'ici"
+        ],
+        reactions: [
+          "Les compétences, c'est la base. Mais c'est pas suffisant.",
+          "Comprendre la vision, c'est essentiel. Bien vu.",
+          "Innover ensemble, c'est ce qui fait la différence.",
+          "Vous êtes arrivé jusqu'ici. Ça en dit long. On se comprend."
+        ],
+        weights: [1, 2, 3, 3]
+      }
+    ];
+
+    // Questions inversées (le recruteur pose une question à Mohamed)
+    const reverseQuestions = [
+      {
+        question: "Pourquoi tu veux bosser avec nous ?",
+        answer: "Parce que vous êtes arrivé jusqu'ici — donc vous aimez aller au bout des idées. Et ça, c'est exactement le type d'énergie avec qui je veux créer."
+      },
+      {
+        question: "C'est quoi ta plus grande force ?",
+        answer: "Transformer une idée abstraite en quelque chose que les gens ressentent. Je ne fais pas que poster — je crée du lien."
+      },
+      {
+        question: "Tu ferais quoi si une campagne floppe ?",
+        answer: "J'analyse sans paniquer. Je trouve ce qui n'a pas marché. Et je transforme l'échec en leçon pour la prochaine victoire."
+      }
+    ];
+
+    // ==================== STATE ====================
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let creativeChoices = 0;
+
+    // ==================== DOM ELEMENTS ====================
+    const introScreen = document.getElementById('introScreen');
+    const interviewScreen = document.getElementById('interviewScreen');
+    const finalScreen = document.getElementById('finalScreen');
+    const btnStart = document.getElementById('btnStart');
+    const progressBar = document.getElementById('progressBar');
+    const questionText = document.getElementById('questionText');
+    const answersContainer = document.getElementById('answersContainer');
+    const chatBox = document.getElementById('chatBox');
+    const finalMessage = document.getElementById('finalMessage');
+    const compatibilityScore = document.getElementById('compatibilityScore');
+
+    // ==================== FUNCTIONS ====================
+
+    function startInterview() {
+      introScreen.style.display = 'none';
+      interviewScreen.classList.add('active');
+      displayQuestion();
+    }
+
+    function displayQuestion() {
+      if (currentQuestionIndex >= questions.length) {
+        showReverseInterview();
+        return;
+      }
+
+      const question = questions[currentQuestionIndex];
+      const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+      progressBar.style.width = progress + '%';
+
+      questionText.textContent = question.text;
+      answersContainer.innerHTML = '';
+
+      question.answers.forEach((answer, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.textContent = answer;
+        btn.setAttribute('aria-label', answer);
+        btn.addEventListener('click', () => handleAnswer(index));
+        answersContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(answerIndex) {
+      const question = questions[currentQuestionIndex];
+      const reaction = question.reactions[answerIndex];
+      const weight = question.weights[answerIndex];
+
+      score += weight;
+
+      if (weight === 3) {
+        creativeChoices++;
+      }
+
+      if (creativeChoices === 3) {
+        showEasterEgg();
+        creativeChoices = 0;
+      }
+
+      const reactionBubble = document.createElement('div');
+      reactionBubble.className = 'reaction-bubble';
+      reactionBubble.textContent = reaction;
+      chatBox.appendChild(reactionBubble);
+
+      answersContainer.innerHTML = '';
+
+      setTimeout(() => {
+        chatBox.removeChild(reactionBubble);
+        currentQuestionIndex++;
+        displayQuestion();
+      }, 2000);
+    }
+
+    function showReverseInterview() {
+      questionText.textContent = "Assez parlé de vous. À votre tour de me poser une question.";
+      answersContainer.innerHTML = '';
+
+      reverseQuestions.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.textContent = item.question;
+        btn.setAttribute('aria-label', item.question);
+        btn.addEventListener('click', () => handleReverseQuestion(item.answer));
+        answersContainer.appendChild(btn);
+      });
+    }
+
+    function handleReverseQuestion(answer) {
+      const reactionBubble = document.createElement('div');
+      reactionBubble.className = 'reaction-bubble';
+      reactionBubble.textContent = answer;
+      chatBox.appendChild(reactionBubble);
+
+      answersContainer.innerHTML = '';
+
+      setTimeout(() => {
+        showFinalScreen();
+      }, 3000);
+    }
+
+    function showFinalScreen() {
+      interviewScreen.classList.remove('active');
+      finalScreen.classList.add('active');
+
+      const maxScore = questions.reduce((sum, q) => sum + Math.max(...q.weights), 0);
+      const percentage = Math.round((score / maxScore) * 100);
+
+      let message = '';
+      let compatibilityMessage = '';
+
+      if (percentage >= 85) {
+        message = "Vous avez l'œil. Vous avez compris l'essentiel : créer du sens, pas juste du bruit.";
+        compatibilityMessage = "Compatibilité : Excellent match";
+      } else if (percentage >= 70) {
+        message = "On est sur la même longueur d'onde. Quelques ajustements, mais on peut faire de grandes choses ensemble.";
+        compatibilityMessage = "Compatibilité : On va bien s'entendre";
+      } else if (percentage >= 50) {
+        message = "Vous avez des idées intéressantes. On a encore quelques trucs à caler, mais ça se dessine.";
+        compatibilityMessage = "Compatibilité : Potentiel à explorer";
+      } else {
+        message = "On a des visions différentes, mais c'est pas grave. Peut-être qu'on se croisera sur un autre projet.";
+        compatibilityMessage = "Compatibilité : Approches différentes";
+      }
+
+      finalMessage.textContent = message;
+      compatibilityScore.textContent = compatibilityMessage;
+    }
+
+    function showEasterEgg() {
+      const easterEgg = document.createElement('div');
+      easterEgg.className = 'easter-egg';
+      easterEgg.textContent = 'Toi, tu penses comme moi';
+      document.body.appendChild(easterEgg);
+
+      setTimeout(() => {
+        document.body.removeChild(easterEgg);
+      }, 2500);
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    btnStart.addEventListener('click', startInterview);
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && introScreen.style.display !== 'none') {
+        startInterview();
+      }
+    });
+
+    // ==================== README ====================
+    /*
+     * COMMENT MODIFIER CE SITE :
+     *
+     * 1. Pour changer les questions :
+     *    - Éditez le tableau `questions` (ligne ~450)
+     *    - Chaque question a : text, answers, reactions, weights
+     *    - weights : 1 = réponse basique, 2 = bonne réponse, 3 = excellente réponse
+     *
+     * 2. Pour changer les questions inversées :
+     *    - Éditez le tableau `reverseQuestions` (ligne ~560)
+     *
+     * 3. Pour changer le lien du CV :
+     *    - Remplacez l'URL dans la balise <a> avec class="btn-cv" (ligne ~439)
+     *    - Actuellement : https://jieifee.github.io/msCV/
+     *
+     * 4. Pour personnaliser les couleurs :
+     *    - Cyan : #00E8FF
+     *    - Magenta : #FF3E9E
+     *    - Fond sombre : #0F0F10
+     *    - Modifiez dans la section CSS (ligne ~15)
+     *
+     * 5. Easter egg :
+     *    - Se déclenche après 3 choix avec weight=3
+     *    - Modifiez le texte ligne ~755
+     *
+     * 6. Pour ajouter ou retirer des questions :
+     *    - Ajoutez un nouvel objet dans le tableau `questions`
+     *    - Respectez la structure : text, answers[], reactions[], weights[]
+     *    - Le nombre d'answers, reactions et weights doit être identique
+     */
+  </script>
+</body>
+</html>
